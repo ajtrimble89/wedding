@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bridal Countdown & Wellness Analytics | May 15, 2027</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display for subtle bridal elegance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            ivory: '#FAF8F5',
+            champagne: '#F4EFE9',
+            sage: {
+              50: '#F2F5F2',
+              100: '#E2E9E2',
+              200: '#C5D4C5',
+              400: '#8BA68B',
+              500: '#6F8F70',
+              600: '#567257',
+              700: '#425843',
+            },
+            rose: {
+              gold: '#C49A8A',
+              light: '#F3E8E4',
+              dark: '#9E7363',
+            },
+            slateink: {
+              900: '#1E242B',
+              700: '#3D4650',
+              500: '#64707D',
+              300: '#B0BAC4',
+              200: '#DCE1E6',
+              100: '#EEF1F4',
+            }
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(30, 36, 43, 0.05), 0 1px 4px -1px rgba(30, 36, 43, 0.03)',
+            tooltip: '0 10px 25px -5px rgba(30, 36, 43, 0.16), 0 4px 10px -2px rgba(30, 36, 43, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E242B;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4EFE9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5D4C5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8BA68B;
+    }
+
+    /* Calendar cell hover lift */
+    .cal-cell {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .cal-cell:hover {
+      transform: translateY(-2px) scale(1.06);
+      z-index: 20;
+      box-shadow: 0 6px 14px rgba(30, 36, 43, 0.12);
+    }
+
+    /* Smooth modal transitions */
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+      background-color: rgba(30, 36, 43, 0.32);
+    }
+
+    /* Sortable table header indicator */
+    .th-sort {
+      cursor: pointer;
+      user-select: none;
+    }
+    .th-sort:hover {
+      background-color: #EEF1F4;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans text-slateink-900">
+
+  <!-- Global Hover Tooltip (positioned dynamically via JS) -->
+  <div id="globalTooltip" class="pointer-events-none fixed z-50 hidden w-64 rounded-xl border border-slateink-200 bg-white/95 p-3.5 text-xs shadow-tooltip backdrop-blur-sm">
+    <div id="tooltipContent"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden translate-y-2 items-center gap-2 rounded-xl border border-sage-200 bg-white px-4 py-3 text-sm font-medium text-slateink-900 shadow-soft transition-all duration-200">
+    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-sage-100 text-sage-700">✓</span>
+    <span id="toastMsg">Saved successfully</span>
+  </div>
+
+  <!-- Main Container -->
+  <div class="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+
+    <!-- 1. TOP BAR -->
+    <header class="mb-6 rounded-2xl border border-slateink-200/80 bg-white p-5 shadow-soft lg:p-6">
+      <!-- Title & Action Buttons -->
+      <div class="flex flex-col gap-4 border-b border-slateink-100 pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-light px-3 py-1 text-xs font-semibold tracking-wide text-rose-dark uppercase">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              Bridal Prep Analytics
+            </span>
+            <span id="todayDateBadge" class="inline-flex items-center rounded-full bg-sage-50 px-3 py-1 text-xs font-medium text-sage-700">
+              Today: --
+            </span>
+          </div>
+          <h1 class="mt-2 font-serif text-2xl font-semibold tracking-tight text-slateink-900 sm:text-3xl">
+            Bridal Countdown &amp; Wellness Analytics <span class="text-rose-gold">|</span> May 15, 2027
+          </h1>
+          <p class="mt-1 text-sm text-slateink-500">
+            Weekly rhythm: 2 Lifting &bull; 3 Lagree &bull; 13,000 steps/day &bull; Sunday-set Mon–Fri meal prep.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="openWeightModalBtn" class="inline-flex items-center gap-2 rounded-xl border border-rose-gold/40 bg-rose-light/70 px-4 py-2.5 text-sm font-medium text-rose-dark transition hover:bg-rose-light focus:outline-none focus:ring-2 focus:ring-rose-gold/40">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
+            Log / Edit Weights
+          </button>
+          <button id="openMealModalBtn" class="inline-flex items-center gap-2 rounded-xl bg-sage-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-500/40">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Edit Weekly Meal Prep
+          </button>
+        </div>
+      </div>
+
+      <!-- Today's Meal Prep Menu & Workout of the Day -->
+      <div class="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- Today's Meal Prep -->
+        <div class="rounded-xl border border-sage-100 bg-sage-50/60 p-4 lg:col-span-8">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-sage-600 shadow-xs">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
+              </span>
+              <h2 class="text-sm font-semibold text-slateink-900">Today's Meal Prep Menu</h2>
+            </div>
+            <span id="mealDayLabel" class="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-sage-700 border border-sage-200/70">
+              Set on Sunday
+            </span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-lg border border-slateink-100 bg-white p-3">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slateink-500">Breakfast</p>
+              <p id="todayBreakfast" class="mt-1 text-sm font-medium text-slateink-900 leading-snug">--</p>
+            </div>
+            <div class="rounded-lg border border-slateink-100 bg-white p-3">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slateink-500">Lunch</p>
+              <p id="todayLunch" class="mt-1 text-sm font-medium text-slateink-900 leading-snug">--</p>
+            </div>
+            <div class="rounded-lg border border-slateink-100 bg-white p-3">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slateink-500">Dinner</p>
+              <p id="todayDinner" class="mt-1 text-sm font-medium text-slateink-900 leading-snug">--</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workout of the Day + 13k Steps Badge -->
+        <div class="flex flex-col justify-between rounded-xl border border-rose-gold/25 bg-champagne/70 p-4 lg:col-span-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-rose-dark shadow-xs">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11M21 21l-1-1M3 3l1 1M18 22l4-4M2 6l4-4M3 10l7-7M14 21l7-7"/></svg>
+              </span>
+              <h2 class="text-sm font-semibold text-slateink-900">Workout of the Day</h2>
+            </div>
+            <span class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-sage-700 border border-sage-200/80">
+              👟 13,000 steps target
+            </span>
+          </div>
+
+          <div class="mt-3 flex items-end justify-between gap-3">
+            <div>
+              <p id="todayWorkoutTitle" class="text-lg font-semibold text-slateink-900">--</p>
+              <p id="todayWorkoutSub" class="text-xs text-slateink-500 mt-0.5">--</p>
+            </div>
+            <button id="logTodayBtn" class="shrink-0 rounded-lg border border-slateink-200 bg-white px-3 py-1.5 text-xs font-semibold text-slateink-700 transition hover:border-sage-400 hover:text-sage-700">
+              Log Today
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. KPI ROW (6 Cards) -->
+    <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6" id="kpiRow">
+      <!-- KPI cards injected dynamically by JS -->
+    </section>
+
+    <!-- 3. VISUAL GRID: Calendar Heatmap (Jan 1 – May 15, 2027) -->
+    <section class="mb-6 rounded-2xl border border-slateink-200/80 bg-white p-5 shadow-soft lg:p-6">
+      <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-serif text-xl font-semibold text-slateink-900">
+            Journey Calendar <span class="text-sm font-sans font-normal text-slateink-500">Jan 1 – May 15, 2027</span>
+          </h2>
+          <p class="mt-0.5 text-xs text-slateink-500">
+            Hover any date for daily metrics &amp; meal status. Click a day to log or update workout, steps, weight, and meals.
+          </p>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slateink-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded-sm bg-sage-500"></span> On Track / Complete
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded-sm bg-amber-300"></span> Partial
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded-sm bg-rose-gold/70"></span> Missed
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded-sm bg-sage-100 border border-sage-200"></span> Planned / Rest
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded-sm bg-slateink-100 border border-slateink-200"></span> Past (Grayed Out)
+          </span>
+        </div>
+      </div>
+
+      <!-- Month Grids Container -->
+      <div id="calendarContainer" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-5">
+        <!-- Months Jan, Feb, Mar, Apr, May 2027 rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 4. DETAIL TABLE -->
+    <section class="rounded-2xl border border-slateink-200/80 bg-white p-5 shadow-soft lg:p-6">
+      <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="font-serif text-xl font-semibold text-slateink-900">Daily Activity &amp; Plan Log</h2>
+          <p class="mt-0.5 text-xs text-slateink-500">
+            Search, filter, and sort all 135 days from January 1 to May 15, 2027.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <!-- Status Filter -->
+          <select id="statusFilter" class="rounded-xl border border-slateink-200 bg-ivory px-3 py-2 text-sm text-slateink-700 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200">
+            <option value="ALL">All Statuses</option>
+            <option value="Completed">Completed</option>
+            <option value="Partial">Partial</option>
+            <option value="Missed">Missed</option>
+            <option value="Planned">Planned</option>
+            <option value="Past">Past - Grayed Out</option>
+          </select>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slateink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="searchInput" type="text" placeholder="Search date, workout, meal..." class="w-full rounded-xl border border-slateink-200 bg-ivory py-2 pl-9 pr-3 text-sm text-slateink-900 placeholder:text-slateink-400 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200 sm:w-64" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Wrapper -->
+      <div class="overflow-x-auto rounded-xl border border-slateink-200/80">
+        <table class="min-w-full divide-y divide-slateink-200 text-left text-sm">
+          <thead class="bg-ivory text-xs font-semibold uppercase tracking-wider text-slateink-500">
+            <tr>
+              <th class="th-sort px-4 py-3" data-sort="date">Date <span class="sort-icon ml-1">↕</span></th>
+              <th class="th-sort px-4 py-3" data-sort="dayName">Day <span class="sort-icon ml-1">↕</span></th>
+              <th class="th-sort px-4 py-3" data-sort="workout">Workout <span class="sort-icon ml-1">↕</span></th>
+              <th class="th-sort px-4 py-3" data-sort="steps">Steps <span class="sort-icon ml-1">↕</span></th>
+              <th class="th-sort px-4 py-3" data-sort="weight">Weight (lbs) <span class="sort-icon ml-1">↕</span></th>
+              <th class="th-sort px-4 py-3" data-sort="mealStatus">Meal Prep <span class="sort-icon ml-1">↕</span></th>
+              <th class="th-sort px-4 py-3" data-sort="status">Overall Status <span class="sort-icon ml-1">↕</span></th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody" class="divide-y divide-slateink-100 bg-white">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="tableEmptyState" class="hidden flex-col items-center justify-center rounded-xl border border-dashed border-slateink-200 bg-ivory/60 py-12 text-center mt-4">
+        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-sage-50 text-sage-600 mb-3">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M8 11h6"/></svg>
+        </div>
+        <h3 class="text-sm font-semibold text-slateink-900">No matching days found</h3>
+        <p class="mt-1 text-xs text-slateink-500 max-w-xs">Try adjusting your search keywords or resetting the status filter to view all scheduled days.</p>
+        <button id="clearFiltersBtn" class="mt-4 rounded-lg border border-slateink-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slateink-700 hover:bg-slateink-100">
+          Clear Filters
+        </button>
+      </div>
+
+      <!-- Pagination -->
+      <div id="paginationBar" class="mt-4 flex flex-col items-center justify-between gap-3 text-xs text-slateink-500 sm:flex-row">
+        <p id="paginationInfo">Showing 0–0 of 0 days</p>
+        <div class="flex items-center gap-1.5">
+          <button id="prevPageBtn" class="rounded-lg border border-slateink-200 bg-white px-3 py-1.5 font-medium text-slateink-700 transition hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
+          <span id="pageIndicator" class="px-2.5 font-semibold text-slateink-900">Page 1</span>
+          <button id="nextPageBtn" class="rounded-lg border border-slateink-200 bg-white px-3 py-1.5 font-medium text-slateink-700 transition hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-8 pb-4 text-center text-xs text-slateink-500">
+      All changes save automatically to your browser's local storage &bull; Bridal Countdown Target: May 15, 2027
+    </footer>
+  </div>
+
+  <!-- MODAL 1: Weight Settings -->
+  <div id="weightModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slateink-200 bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slateink-100 pb-3">
+        <h3 class="font-serif text-xl font-semibold text-slateink-900">Weight Loss Targets</h3>
+        <button class="close-modal rounded-lg p-1 text-slateink-400 hover:bg-slateink-100 hover:text-slateink-700" data-close="weightModal">✕</button>
+      </div>
+      <form id="weightForm" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slateink-500">Starting Weight (lbs)</label>
+          <input id="inputStartWeight" type="number" step="0.1" required class="mt-1 w-full rounded-xl border border-slateink-200 bg-ivory px-3.5 py-2.5 text-sm text-slateink-900 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slateink-500">Current Weight (lbs)</label>
+          <input id="inputCurrentWeight" type="number" step="0.1" required class="mt-1 w-full rounded-xl border border-slateink-200 bg-ivory px-3.5 py-2.5 text-sm text-slateink-900 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slateink-500">Goal Weight (lbs)</label>
+          <input id="inputGoalWeight" type="number" step="0.1" required class="mt-1 w-full rounded-xl border border-slateink-200 bg-ivory px-3.5 py-2.5 text-sm text-slateink-900 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" class="close-modal rounded-xl border border-slateink-200 bg-white px-4 py-2 text-sm font-medium text-slateink-700 hover:bg-ivory" data-close="weightModal">Cancel</button>
+          <button type="submit" class="rounded-xl bg-sage-600 px-4 py-2 text-sm font-medium text-white hover:bg-sage-700">Save Weights</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Weekly Meal Prep Editor (Sunday-set for Mon-Fri + Weekend) -->
+  <div id="mealModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slateink-200 bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slateink-100 pb-3">
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-slateink-900">Weekly Meal Prep Plan</h3>
+          <p class="text-xs text-slateink-500">Set on Sundays: Mon–Fri meals repeat automatically. Customize Sat &amp; Sun below.</p>
+        </div>
+        <button class="close-modal rounded-lg p-1 text-slateink-400 hover:bg-slateink-100 hover:text-slateink-700" data-close="mealModal">✕</button>
+      </div>
+      <form id="mealForm" class="mt-4 space-y-5">
+        <!-- Mon-Fri Repeating -->
+        <div class="rounded-xl border border-sage-100 bg-sage-50/50 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-sage-700 mb-3">Monday – Friday (Repeating Prep)</h4>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Breakfast</label>
+              <input id="mealMonFriB" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Lunch</label>
+              <input id="mealMonFriL" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Dinner</label>
+              <input id="mealMonFriD" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Saturday -->
+        <div class="rounded-xl border border-slateink-200/80 bg-ivory/70 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slateink-600 mb-3">Saturday (Custom)</h4>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Breakfast</label>
+              <input id="mealSatB" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Lunch</label>
+              <input id="mealSatL" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Dinner</label>
+              <input id="mealSatD" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Sunday -->
+        <div class="rounded-xl border border-slateink-200/80 bg-ivory/70 p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slateink-600 mb-3">Sunday (Prep Day)</h4>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Breakfast</label>
+              <input id="mealSunB" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Lunch</label>
+              <input id="mealSunL" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slateink-700">Dinner</label>
+              <input id="mealSunD" type="text" required class="mt-1 w-full rounded-lg border border-slateink-200 bg-white px-3 py-2 text-xs text-slateink-900 focus:border-sage-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" class="close-modal rounded-xl border border-slateink-200 bg-white px-4 py-2 text-sm font-medium text-slateink-700 hover:bg-ivory" data-close="mealModal">Cancel</button>
+          <button type="submit" class="rounded-xl bg-sage-600 px-4 py-2 text-sm font-medium text-white hover:bg-sage-700">Save Meal Plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Day Inspector / Editor -->
+  <div id="dayModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slateink-200 bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slateink-100 pb-3">
+        <div>
+          <h3 id="dayModalTitle" class="font-serif text-xl font-semibold text-slateink-900">Edit Day</h3>
+          <p id="dayModalSubtitle" class="text-xs text-slateink-500">--</p>
+        </div>
+        <button class="close-modal rounded-lg p-1 text-slateink-400 hover:bg-slateink-100 hover:text-slateink-700" data-close="dayModal">✕</button>
+      </div>
+      <form id="dayForm" class="mt-4 space-y-4">
+        <input type="hidden" id="editDayKey" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slateink-500">Workout Type</label>
+            <select id="editDayWorkout" class="mt-1 w-full rounded-xl border border-slateink-200 bg-ivory px-3 py-2 text-sm text-slateink-900 focus:border-sage-400 focus:outline-none">
+              <option value="Lifting">Lifting</option>
+              <option value="Lagree">Lagree</option>
+              <option value="Active Recovery">Active Recovery</option>
+              <option value="Rest Day">Rest Day</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slateink-700">
+              <input id="editDayWorkoutDone" type="checkbox" class="h-4 w-4 rounded border-slateink-300 text-sage-600 focus:ring-sage-400" />
+              Workout Done
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slateink-500">Steps Logged</label>
+            <input id="editDaySteps" type="number" min="0" step="100" placeholder="e.g. 13200" class="mt-1 w-full rounded-xl border border-slateink-200 bg-ivory px-3 py-2 text-sm text-slateink-900 focus:border-sage-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wide text-slateink-500">Weight (lbs)</label>
+            <input id="editDayWeight" type="number" step="0.1" placeholder="Optional" class="mt-1 w-full rounded-xl border border-slateink-200 bg-ivory px-3 py-2 text-sm text-slateink-900 focus:border-sage-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slateink-500">Meal Prep Status</label>
+          <select id="editDayMealStatus" class="mt-1 w-full rounded-xl border border-slateink-200 bg-ivory px-3 py-2 text-sm text-slateink-900 focus:border-sage-400 focus:outline-none">
+            <option value="Planned">Planned</option>
+            <option value="Completed">Completed (All 3 Meals)</option>
+            <option value="Partial">Partial (1–2 Meals)</option>
+            <option value="Missed">Missed / Off-Plan</option>
+          </select>
+        </div>
+
+        <div class="rounded-lg bg-sage-50/70 p-3 text-xs text-slateink-600">
+          <p class="font-semibold text-sage-700 mb-1">Scheduled Menu:</p>
+          <p id="editDayMenuPreview">--</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" class="close-modal rounded-xl border border-slateink-200 bg-white px-4 py-2 text-sm font-medium text-slateink-700 hover:bg-ivory" data-close="dayModal">Cancel</button>
+          <button type="submit" class="rounded-xl bg-sage-600 px-4 py-2 text-sm font-medium text-white hover:bg-sage-700">Save Day</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'bridal_wellness_dashboard_v1';
+      const PLAN_START = new Date(2027, 0, 1);   // Jan 1, 2027
+      const WEDDING_DATE = new Date(2027, 4, 15); // May 15, 2027
+      const STEP_TARGET = 13000;
+
+      // Helper: format Date to YYYY-MM-DD
+      function toKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      // Helper: parse YYYY-MM-DD safely in local time
+      function fromKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      // Helper: strip time from Date
+      function startOfDay(d) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      // Current dynamic date
+      const today = startOfDay(new Date());
+      const todayKey = toKey(today);
+
+      // Default weekly workout schedule: 2 Lifting, 3 Lagree, 2 Rest/Active Recovery
+      // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+      const DEFAULT_WORKOUT_BY_DOW = {
+        0: 'Active Recovery',
+        1: 'Lifting',
+        2: 'Lagree',
+        3: 'Lagree',
+        4: 'Lifting',
+        5: 'Lagree',
+        6: 'Rest Day',
+      };
+
+      const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May'];
+
+      // Initial Default State
+      function getDefaultState() {
+        return {
+          weights: {
+            start: 165.0,
+            current: 158.4,
+            goal: 140.0,
+            priorWeekWeight: 159.6,
+          },
+          meals: {
+            monFri: {
+              breakfast: 'Greek Yogurt Parfait, Berries & Chia',
+              lunch: 'Lemon Herb Chicken & Quinoa Salad',
+              dinner: 'Baked Salmon, Asparagus & Sweet Potato',
+            },
+            saturday: {
+              breakfast: 'Avocado Sourdough Toast & 2 Poached Eggs',
+              lunch: 'Turkey & Hummus Mediterranean Wrap',
+              dinner: 'Grilled Steak Bites & Roasted Broccolini',
+            },
+            sunday: {
+              breakfast: 'Protein Oats with Almond Butter & Banana',
+              lunch: 'Tuscan White Bean & Kale Soup',
+              dinner: 'Prep Night: Sheet-Pan Shrimp & Veggies',
+            },
+          },
+          logs: {}, // keyed by YYYY-MM-DD: { workout, workoutDone, steps, weight, mealStatus }
+        };
+      }
+
+      // Load or initialize state from localStorage
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          return { ...getDefaultState(), ...parsed };
+        } catch (e) {
+          console.warn('Could not load state:', e);
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Could not save state:', e);
+        }
+      }
+
+      let state = loadState();
+
+      // Table UI state
+      let sortCol = 'date';
+      let sortDir = 'asc';
+      let currentPage = 1;
+      const PAGE_SIZE = 15;
+
+      // Toast helper
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastMsg').textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }, 2600);
+      }
+
+      // Get menu for a specific Date
+      function getMealForDate(d) {
+        const dow = d.getDay();
+        if (dow === 6) return state.meals.saturday;
+        if (dow === 0) return state.meals.sunday;
+        return state.meals.monFri;
+      }
+
+      // Build unified array of all days Jan 1, 2027 – May 15, 2027
+      function buildAllDays() {
+        const days = [];
+        const cur = new Date(PLAN_START);
+        while (cur <= WEDDING_DATE) {
+          const key = toKey(cur);
+          const log = state.logs[key] || {};
+          const dow = cur.getDay();
+          const isPast = cur < today;
+          const isToday = key === todayKey;
+
+          const workout = log.workout || DEFAULT_WORKOUT_BY_DOW[dow];
+          const workoutDone = Boolean(log.workoutDone);
+          const steps = typeof log.steps === 'number' ? log.steps : null;
+          const weight = typeof log.weight === 'number' ? log.weight : null;
+          const mealStatus = log.mealStatus || (isPast ? 'Missed' : 'Planned');
+          const meal = getMealForDate(cur);
+
+          // Determine Overall Status
+          let status = 'Planned';
+          if (isPast && !workoutDone && steps === null && !log.mealStatus) {
+            status = 'Past';
+          } else if (workoutDone && (steps === null || steps >= STEP_TARGET) && mealStatus === 'Completed') {
+            status = 'Completed';
+          } else if (mealStatus === 'Missed' || (isPast && !workoutDone && (steps !== null && steps < 8000))) {
+            status = 'Missed';
+          } else if (workoutDone || (steps !== null && steps > 0) || mealStatus === 'Completed' || mealStatus === 'Partial') {
+            status = 'Partial';
+          }
+
+          days.push({
+            dateObj: new Date(cur),
+            key,
+            displayDate: cur.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            dayName: DAY_NAMES[dow],
+            dow,
+            isPast,
+            isToday,
+            workout,
+            workoutDone,
+            steps,
+            weight,
+            mealStatus,
+            meal,
+            status,
+          });
+
+          cur.setDate(cur.getDate() + 1);
+        }
+        return days;
+      }
+
+      // Compute days remaining to May 15, 2027
+      function getDaysRemaining() {
+        const diffMs = WEDDING_DATE.getTime() - today.getTime();
+        const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+        return Math.max(0, days);
+      }
+
+      // Render Top Bar
+      function renderTopBar() {
+        document.getElementById('todayDateBadge').textContent =
+          'Today: ' + today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
+        const todayMeal = getMealForDate(today);
+        const dow = today.getDay();
+        const mealLabel = dow === 0 ? 'Sunday Menu (Prep Day)' : dow === 6 ? 'Saturday Custom Menu' : 'Mon–Fri Repeating Prep';
+        document.getElementById('mealDayLabel').textContent = mealLabel;
+        document.getElementById('todayBreakfast').textContent = todayMeal.breakfast;
+        document.getElementById('todayLunch').textContent = todayMeal.lunch;
+        document.getElementById('todayDinner').textContent = todayMeal.dinner;
+
+        const todayLog = state.logs[todayKey] || {};
+        const todayWorkout = todayLog.workout || DEFAULT_WORKOUT_BY_DOW[dow];
+        const isDone = Boolean(todayLog.workoutDone);
+        document.getElementById('todayWorkoutTitle').textContent = todayWorkout;
+        document.getElementById('todayWorkoutSub').textContent = isDone
+          ? 'Completed for today ✨'
+          : (todayWorkout === 'Lifting' || todayWorkout === 'Lagree')
+            ? 'Scheduled session • Click to log'
+            : 'Focus on 13k steps & hydration';
+      }
+
+      // Render 6 KPI Cards
+      function renderKPIs(allDays) {
+        const daysRemaining = getDaysRemaining();
+        const weeksRemaining = Math.max(daysRemaining / 7, 1 / 7);
+
+        const startW = Number(state.weights.start);
+        const curW = Number(state.weights.current);
+        const goalW = Number(state.weights.goal);
+        const totalToLose = Math.max(startW - goalW, 0.1);
+        const lbsLost = +(startW - curW).toFixed(1);
+        const lbsRemaining = Math.max(0, +(curW - goalW).toFixed(1));
+        const pctToGoal = Math.min(100, Math.max(0, Math.round((lbsLost / totalToLose) * 100)));
+        const weeklyPaceNeeded = +(lbsRemaining / weeksRemaining).toFixed(2);
+        const weightDeltaPrior = +((state.weights.priorWeekWeight || curW) - curW).toFixed(1);
+
+        // Weekly workouts completed (for current week Sun–Sat, or first week if before Jan 1, 2027)
+        const refDate = today >= PLAN_START && today <= WEDDING_DATE ? today : PLAN_START;
+        const weekStart = new Date(refDate);
+        weekStart.setDate(refDate.getDate() - refDate.getDay());
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+
+        const weekDays = allDays.filter(d => d.dateObj >= weekStart && d.dateObj <= weekEnd);
+        const workoutsDone = weekDays.filter(d => d.workoutDone && (d.workout === 'Lifting' || d.workout === 'Lagree')).length;
+        const liftingDone = weekDays.filter(d => d.workoutDone && d.workout === 'Lifting').length;
+        const lagreeDone = weekDays.filter(d => d.workoutDone && d.workout === 'Lagree').length;
+
+        // Average daily steps (across all logged days)
+        const loggedStepsDays = allDays.filter(d => d.steps !== null);
+        const avgSteps = loggedStepsDays.length
+          ? Math.round(loggedStepsDays.reduce((s, d) => s + d.steps, 0) / loggedStepsDays.length)
+          : 0;
+        const stepsDelta = avgSteps ? avgSteps - STEP_TARGET : 0;
+
+        // Meal prep adherence (Mon-Fri completed % across logged or active Mon-Fri days)
+        const monFriDays = allDays.filter(d => d.dow >= 1 && d.dow <= 5);
+        const monFriLogged = monFriDays.filter(d => d.mealStatus === 'Completed' || d.mealStatus === 'Partial' || d.mealStatus === 'Missed');
+        const monFriCompleted = monFriDays.filter(d => d.mealStatus === 'Completed').length;
+        const mealAdherence = monFriLogged.length
+          ? Math.round((monFriCompleted / monFriLogged.length) * 100)
+          : 0;
+
+        const cards = [
+          {
+            label: 'Days Remaining',
+            value: daysRemaining,
+            unit: 'days',
+            delta: '-7 vs prior wk',
+            deltaTone: 'neutral',
+            context: `${weeksRemaining.toFixed(1)} wks to May 15, 2027`,
+          },
+          {
+            label: 'Total Lbs Lost',
+            value: lbsLost > 0 ? lbsLost.toFixed(1) : '0.0',
+            unit: 'lbs',
+            delta: `${weightDeltaPrior >= 0 ? '▼' : '▲'} ${Math.abs(weightDeltaPrior).toFixed(1)} vs prior wk`,
+            deltaTone: weightDeltaPrior >= 0 ? 'good' : 'warn',
+            context: `${pctToGoal}% to goal weight`,
+          },
+          {
+            label: 'Current / Remaining',
+            value: `${curW.toFixed(1)}`,
+            unit: 'lbs',
+            delta: `${lbsRemaining.toFixed(1)} lbs left`,
+            deltaTone: 'rose',
+            context: `Pace needed: ${weeklyPaceNeeded} lbs/wk`,
+          },
+          {
+            label: 'Weekly Workouts',
+            value: `${workoutsDone} / 5`,
+            unit: '',
+            delta: `${liftingDone}/2 Lift • ${lagreeDone}/3 Lagree`,
+            deltaTone: workoutsDone >= 5 ? 'good' : 'neutral',
+            context: 'Current Mon–Sun target',
+          },
+          {
+            label: 'Avg Daily Steps',
+            value: avgSteps ? avgSteps.toLocaleString() : '—',
+            unit: '',
+            delta: avgSteps ? `${stepsDelta >= 0 ? '+' : ''}${stepsDelta.toLocaleString()} vs 13k` : 'Log steps to track',
+            deltaTone: avgSteps && stepsDelta >= 0 ? 'good' : 'neutral',
+            context: 'Daily target: 13,000 steps',
+          },
+          {
+            label: 'Meal Adherence',
+            value: monFriLogged.length ? `${mealAdherence}%` : '—',
+            unit: '',
+            delta: monFriLogged.length ? `${monFriCompleted}/${monFriLogged.length} Mon–Fri` : 'No meals logged yet',
+            deltaTone: monFriLogged.length && mealAdherence >= 80 ? 'good' : 'neutral',
+            context: 'Repeating Mon–Fri plan',
+          },
+        ];
+
+        const badgeStyles = {
+          good: 'bg-sage-50 text-sage-700',
+          warn: 'bg-amber-50 text-amber-700',
+          rose: 'bg-rose-light text-rose-dark',
+          neutral: 'bg-slateink-100 text-slateink-600',
+        };
+
+        document.getElementById('kpiRow').innerHTML = cards.map(c => `
+          <div class="flex flex-col justify-between rounded-2xl border border-slateink-200/80 bg-white p-4 shadow-soft transition hover:border-sage-200">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slateink-500">${c.label}</p>
+              <div class="mt-2 flex items-baseline gap-1.5">
+                <span class="text-2xl font-bold tracking-tight text-slateink-900">${c.value}</span>
+                ${c.unit ? `<span class="text-xs font-medium text-slateink-500">${c.unit}</span>` : ''}
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slateink-100">
+              <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${badgeStyles[c.deltaTone]}">
+                ${c.delta}
+              </span>
+              <p class="mt-1.5 text-[11px] text-slateink-500">${c.context}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Interactive Calendar Grid (Jan 1 – May 15, 2027)
+      function renderCalendar(allDays) {
+        const container = document.getElementById('calendarContainer');
+        const byMonth = [[], [], [], [], []];
+        allDays.forEach(d => byMonth[d.dateObj.getMonth()].push(d));
+
+        const statusColors = {
+          Completed: 'bg-sage-500 text-white border-sage-600',
+          Partial: 'bg-amber-300 text-slateink-900 border-amber-400',
+          Missed: 'bg-rose-gold/75 text-white border-rose-gold',
+          Planned: 'bg-sage-50 text-slateink-700 border-sage-200/80',
+          Past: 'bg-slateink-100 text-slateink-400 border-slateink-200/70',
+        };
+
+        container.innerHTML = byMonth.map((days, mIdx) => {
+          const firstDow = days[0].dow;
+          const blanks = Array(firstDow).fill('<div class="h-8"></div>').join('');
+          const cells = days.map(d => {
+            const colorCls = statusColors[d.status] || statusColors.Planned;
+            const ringCls = d.isToday ? 'ring-2 ring-rose-dark ring-offset-1 font-bold' : '';
+            const weddingIcon = d.key === '2027-05-15' ? '💍' : d.dateObj.getDate();
+            return `
+              <button
+                type="button"
+                class="cal-cell relative flex h-8 w-full items-center justify-center rounded-lg border text-xs font-medium ${colorCls} ${ringCls}"
+                data-day-key="${d.key}"
+              >
+                ${weddingIcon}
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="rounded-xl border border-slateink-100 bg-ivory/60 p-3.5">
+              <div class="mb-2.5 flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-slateink-900">${MONTH_NAMES[mIdx]} 2027</h3>
+                <span class="text-[11px] font-medium text-slateink-400">${days.length}d</span>
+              </div>
+              <div class="mb-1.5 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wide text-slateink-400">
+                <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+                ${blanks}
+                ${cells}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Attach Tooltip & Click listeners
+        const dayMap = Object.fromEntries(allDays.map(d => [d.key, d]));
+        container.querySelectorAll('.cal-cell').forEach(btn => {
+          const key = btn.dataset.dayKey;
+          const info = dayMap[key];
+
+          btn.addEventListener('mouseenter', (e) => showTooltip(e, info));
+          btn.addEventListener('mousemove', moveTooltip);
+          btn.addEventListener('mouseleave', hideTooltip);
+          btn.addEventListener('click', () => openDayModal(info));
+        });
+      }
+
+      // Tooltip helpers
+      const tooltipEl = document.getElementById('globalTooltip');
+      const tooltipContent = document.getElementById('tooltipContent');
+
+      function showTooltip(e, d) {
+        const badgeMap = {
+          Completed: 'bg-sage-100 text-sage-700',
+          Partial: 'bg-amber-100 text-amber-800',
+          Missed: 'bg-rose-light text-rose-dark',
+          Planned: 'bg-slateink-100 text-slateink-600',
+          Past: 'bg-slateink-100 text-slateink-400',
+        };
+        tooltipContent.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slateink-100 pb-2 mb-2">
+            <span class="font-semibold text-slateink-900">${d.displayDate} (${d.dayName})</span>
+            <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeMap[d.status]}">${d.status}</span>
+          </div>
+          <div class="space-y-1 text-slateink-600">
+            <p><strong class="text-slateink-800">Workout:</strong> ${d.workout} ${d.workoutDone ? '✓' : ''}</p>
+            <p><strong class="text-slateink-800">Steps:</strong> ${d.steps !== null ? d.steps.toLocaleString() : 'Not logged'} <span class="text-slateink-400">/ 13k</span></p>
+            <p><strong class="text-slateink-800">Weight:</strong> ${d.weight !== null ? `${d.weight.toFixed(1)} lbs` : '—'}</p>
+            <p><strong class="text-slateink-800">Meal Prep:</strong> ${d.mealStatus}</p>
+            <p class="pt-1 text-[10px] text-slateink-400">Click to log or update this day</p>
+          </div>
+        `;
+        tooltipEl.classList.remove('hidden');
+        moveTooltip(e);
+      }
+
+      function moveTooltip(e) {
+        const pad = 14;
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        if (x + 260 > window.innerWidth) x = e.clientX - 270;
+        if (y + 180 > window.innerHeight) y = e.clientY - 170;
+        tooltipEl.style.left = `${x}px`;
+        tooltipEl.style.top = `${y}px`;
+      }
+
+      function hideTooltip() {
+        tooltipEl.classList.add('hidden');
+      }
+
+      // Render Detail Table (Searchable, Sortable, Paginated)
+      function renderTable(allDays) {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+
+        let filtered = allDays.filter(d => {
+          if (statusFilter !== 'ALL' && d.status !== statusFilter) return false;
+          if (!query) return true;
+          const haystack = `${d.displayDate} ${d.key} ${d.dayName} ${d.workout} ${d.mealStatus} ${d.status} ${d.meal.breakfast} ${d.meal.lunch} ${d.meal.dinner}`.toLowerCase();
+          return haystack.includes(query);
+        });
+
+        // Sort
+        filtered.sort((a, b) => {
+          let va, vb;
+          if (sortCol === 'date') { va = a.key; vb = b.key; }
+          else if (sortCol === 'steps') { va = a.steps ?? -1; vb = b.steps ?? -1; }
+          else if (sortCol === 'weight') { va = a.weight ?? -1; vb = b.weight ?? -1; }
+          else { va = String(a[sortCol] || ''); vb = String(b[sortCol] || ''); }
+          if (va < vb) return sortDir === 'asc' ? -1 : 1;
+          if (va > vb) return sortDir === 'asc' ? 1 : -1;
+          return 0;
+        });
+
+        const total = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        const tbody = document.getElementById('detailTableBody');
+        const emptyState = document.getElementById('tableEmptyState');
+        const paginationBar = document.getElementById('paginationBar');
+
+        if (total === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          emptyState.classList.add('flex');
+          paginationBar.classList.add('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+        paginationBar.classList.remove('hidden');
+
+        const statusBadge = {
+          Completed: 'bg-sage-100 text-sage-700 border-sage-200',
+          Partial: 'bg-amber-50 text-amber-800 border-amber-200',
+          Missed: 'bg-rose-light text-rose-dark border-rose-gold/30',
+          Planned: 'bg-ivory text-slateink-700 border-slateink-200',
+          Past: 'bg-slateink-100 text-slateink-400 border-slateink-200',
+        };
+
+        tbody.innerHTML = pageItems.map(d => `
+          <tr class="transition hover:bg-ivory/70">
+            <td class="whitespace-nowrap px-4 py-3 font-medium text-slateink-900">
+              ${d.displayDate}
+              ${d.isToday ? '<span class="ml-1.5 rounded bg-rose-light px-1.5 py-0.5 text-[10px] font-semibold text-rose-dark">Today</span>' : ''}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-slateink-600">${d.dayName}</td>
+            <td class="whitespace-nowrap px-4 py-3">
+              <span class="font-medium text-slateink-800">${d.workout}</span>
+              ${d.workoutDone ? '<span class="ml-1 text-sage-600">✓</span>' : ''}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-slateink-700">
+              ${d.steps !== null ? d.steps.toLocaleString() : '<span class="text-slateink-400">—</span>'}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-slateink-700">
+              ${d.weight !== null ? `${d.weight.toFixed(1)}` : '<span class="text-slateink-400">—</span>'}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-slateink-600">${d.mealStatus}</td>
+            <td class="whitespace-nowrap px-4 py-3">
+              <span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge[d.status]}">
+                ${d.status === 'Past' ? 'Past - Grayed Out' : d.status}
+              </span>
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-right">
+              <button type="button" class="edit-row-btn rounded-lg border border-slateink-200 bg-white px-2.5 py-1 text-xs font-medium text-slateink-700 hover:border-sage-400 hover:text-sage-700" data-day-key="${d.key}">
+                Edit
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        // Pagination UI
+        document.getElementById('paginationInfo').textContent = `Showing ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, total)} of ${total} days`;
+        document.getElementById('pageIndicator').textContent = `Page ${currentPage} of ${totalPages}`;
+        document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+        document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+
+        // Wire edit buttons
+        const dayMap = Object.fromEntries(allDays.map(d => [d.key, d]));
+        tbody.querySelectorAll('.edit-row-btn').forEach(btn => {
+          btn.addEventListener('click', () => openDayModal(dayMap[btn.dataset.dayKey]));
+        });
+      }
+
+      // Full reactive re-render
+      function renderAll() {
+        const allDays = buildAllDays();
+        renderTopBar();
+        renderKPIs(allDays);
+        renderCalendar(allDays);
+        renderTable(allDays);
+      }
+
+      // Modal Helpers
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      // Open Weight Modal
+      document.getElementById('openWeightModalBtn').addEventListener('click', () => {
+        document.getElementById('inputStartWeight').value = state.weights.start;
+        document.getElementById('inputCurrentWeight').value = state.weights.current;
+        document.getElementById('inputGoalWeight').value = state.weights.goal;
+        openModal('weightModal');
+      });
+
+      document.getElementById('weightForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.weights.priorWeekWeight = state.weights.current;
+        state.weights.start = parseFloat(document.getElementById('inputStartWeight').value);
+        state.weights.current = parseFloat(document.getElementById('inputCurrentWeight').value);
+        state.weights.goal = parseFloat(document.getElementById('inputGoalWeight').value);
+        saveState();
+        closeModal('weightModal');
+        renderAll();
+        showToast('Weight targets updated');
+      });
+
+      // Open Meal Prep Modal
+      document.getElementById('openMealModalBtn').addEventListener('click', () => {
+        document.getElementById('mealMonFriB').value = state.meals.monFri.breakfast;
+        document.getElementById('mealMonFriL').value = state.meals.monFri.lunch;
+        document.getElementById('mealMonFriD').value = state.meals.monFri.dinner;
+        document.getElementById('mealSatB').value = state.meals.saturday.breakfast;
+        document.getElementById('mealSatL').value = state.meals.saturday.lunch;
+        document.getElementById('mealSatD').value = state.meals.saturday.dinner;
+        document.getElementById('mealSunB').value = state.meals.sunday.breakfast;
+        document.getElementById('mealSunL').value = state.meals.sunday.lunch;
+        document.getElementById('mealSunD').value = state.meals.sunday.dinner;
+        openModal('mealModal');
+      });
+
+      document.getElementById('mealForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.meals = {
+          monFri: {
+            breakfast: document.getElementById('mealMonFriB').value.trim(),
+            lunch: document.getElementById('mealMonFriL').value.trim(),
+            dinner: document.getElementById('mealMonFriD').value.trim(),
+          },
+          saturday: {
+            breakfast: document.getElementById('mealSatB').value.trim(),
+            lunch: document.getElementById('mealSatL').value.trim(),
+            dinner: document.getElementById('mealSatD').value.trim(),
+          },
+          sunday: {
+            breakfast: document.getElementById('mealSunB').value.trim(),
+            lunch: document.getElementById('mealSunL').value.trim(),
+            dinner: document.getElementById('mealSunD').value.trim(),
+          },
+        };
+        saveState();
+        closeModal('mealModal');
+        renderAll();
+        showToast('Weekly meal prep saved');
+      });
+
+      // Open Day Modal
+      function openDayModal(d) {
+        document.getElementById('editDayKey').value = d.key;
+        document.getElementById('dayModalTitle').textContent = d.displayDate;
+        document.getElementById('dayModalSubtitle').textContent = `${d.dayName} • Update daily wellness log`;
+        document.getElementById('editDayWorkout').value = d.workout;
+        document.getElementById('editDayWorkoutDone').checked = d.workoutDone;
+        document.getElementById('editDaySteps').value = d.steps !== null ? d.steps : '';
+        document.getElementById('editDayWeight').value = d.weight !== null ? d.weight : '';
+        document.getElementById('editDayMealStatus').value = d.mealStatus;
+        document.getElementById('editDayMenuPreview').innerHTML =
+          `<strong>B:</strong> ${d.meal.breakfast} &bull; <strong>L:</strong> ${d.meal.lunch} &bull; <strong>D:</strong> ${d.meal.dinner}`;
+        openModal('dayModal');
+      }
+
+      document.getElementById('logTodayBtn').addEventListener('click', () => {
+        const allDays = buildAllDays();
+        const found = allDays.find(d => d.key === todayKey) || allDays[0];
+        openDayModal(found);
+      });
+
+      document.getElementById('dayForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const key = document.getElementById('editDayKey').value;
+        const stepsRaw = document.getElementById('editDaySteps').value;
+        const weightRaw = document.getElementById('editDayWeight').value;
+
+        state.logs[key] = {
+          workout: document.getElementById('editDayWorkout').value,
+          workoutDone: document.getElementById('editDayWorkoutDone').checked,
+          steps: stepsRaw !== '' ? parseInt(stepsRaw, 10) : null,
+          weight: weightRaw !== '' ? parseFloat(weightRaw) : null,
+          mealStatus: document.getElementById('editDayMealStatus').value,
+        };
+
+        if (weightRaw !== '') {
+          state.weights.current = parseFloat(weightRaw);
+        }
+
+        saveState();
+        closeModal('dayModal');
+        renderAll();
+        showToast(`Saved log for ${key}`);
+      });
+
+      // Search, Filter, Sort & Pagination Listeners
+      document.getElementById('searchInput').addEventListener('input', () => {
+        currentPage = 1;
+        renderTable(buildAllDays());
+      });
+      document.getElementById('statusFilter').addEventListener('change', () => {
+        currentPage = 1;
+        renderTable(buildAllDays());
+      });
+      document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('statusFilter').value = 'ALL';
+        currentPage = 1;
+        renderTable(buildAllDays());
+      });
+      document.getElementById('prevPageBtn').addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderTable(buildAllDays());
+        }
+      });
+      document.getElementById('nextPageBtn').addEventListener('click', () => {
+        currentPage++;
+        renderTable(buildAllDays());
+      });
+
+      document.querySelectorAll('.th-sort').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.dataset.sort;
+          if (sortCol === col) {
+            sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            sortCol = col;
+            sortDir = 'asc';
+          }
+          renderTable(buildAllDays());
+        });
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
